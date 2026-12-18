@@ -15,6 +15,7 @@ type PlantsContextType = {
   loading: boolean;
   addPlant: (plant: Plant) => void;
   removePlant: (id: string) => void;
+  waterPlant: (id: string) => void;
 };
 
 const PlantsContext = createContext<PlantsContextType | undefined>(undefined);
@@ -56,8 +57,13 @@ export function PlantsProvider({ children }: { children: ReactNode }) {
     setPlants((previous) => previous.filter((p) => p.id !== id));
   };
 
+    const waterPlant = (id: string) => {
+    setPlants((previous) =>
+      previous.map((p) => (p.id === id ? { ...p, lastWatered: Date.now() } : p))
+    );
+  };
   return (
-    <PlantsContext.Provider value={{ plants, loading, addPlant, removePlant }}>
+    <PlantsContext.Provider value={{ plants, loading, addPlant, removePlant , waterPlant }}>
       {children}
     </PlantsContext.Provider>
   );
