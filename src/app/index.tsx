@@ -1,7 +1,6 @@
 import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
-  Button,
   FlatList,
   Pressable,
   StyleSheet,
@@ -12,7 +11,7 @@ import PlantCard from "../components/PlantCard";
 import { usePlants } from "../context/PlantsContext";
 
 export default function HomeScreen() {
-  const { plants, loading, addPlant } = usePlants();
+  const { plants, loading } = usePlants();
   const router = useRouter();
 
   if (loading) {
@@ -42,20 +41,7 @@ export default function HomeScreen() {
         }
       />
 
-      {/* TEMPORARY: remove when the add form works */}
-      <Button
-        title="Add test plant (needs water)"
-        onPress={() =>
-          addPlant({
-            id: Date.now().toString(),
-            name: "Test cactus",
-            place: "Bedroom window",
-            everyDays: 7,
-            lastWatered: Date.now() - 10 * 24 * 60 * 60 * 1000,
-            photoUri: null,
-          })
-        }
-      />
+      
 
       <Pressable style={styles.addButton} onPress={() => router.push("/add")}>
         <Text style={styles.addButtonText}>+ Add a plant</Text>
