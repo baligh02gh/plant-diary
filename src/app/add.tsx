@@ -11,7 +11,7 @@ import {
     View,
 } from "react-native";
 import { usePlants } from "../context/PlantsContext";
-
+import { savePhotoPermanently } from "../utils/photos";
 export default function AddScreen() {
   const { addPlant } = usePlants();
   const router = useRouter();
@@ -72,7 +72,7 @@ export default function AddScreen() {
       place: place.trim(),
       everyDays: days,
       lastWatered: Date.now(),
-      photoUri,
+      photoUri: photoUri ? savePhotoPermanently(photoUri) : null,
     });
     router.back();
   };
