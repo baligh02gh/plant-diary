@@ -1,9 +1,18 @@
 import { Link } from "expo-router";
-import { Button, Text, View } from "react-native";
+import { ActivityIndicator, Button, Text, View } from "react-native";
 import { usePlants } from "../context/PlantsContext";
 
 export default function HomeScreen() {
-  const { plants, addPlant } = usePlants();
+  const { plants, loading, addPlant } = usePlants();
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" />
+        <Text>Loading your plants...</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={{ flex: 1, padding: 16 }}>
