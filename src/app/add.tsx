@@ -1,20 +1,20 @@
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import AppButton from "../components/AppButton";
+import FormField from "../components/FormField";
+import { Colors } from "../constants/colors";
+import { fonts } from "../constants/typography";
 import { usePlants } from "../context/PlantsContext";
+import { useColors } from "../hooks/useColors";
 import { savePhotoPermanently } from "../utils/photos";
+
 export default function AddScreen() {
   const { addPlant } = usePlants();
   const router = useRouter();
+  const colors = useColors();
+  const styles = createStyles(colors);
 
   const [name, setName] = useState("");
   const [place, setPlace] = useState("");
@@ -78,82 +78,89 @@ export default function AddScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.label}>Name</Text>
-      <TextInput
-        style={styles.input}
+    <ScrollView
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
+      {photoUri && <Image source={{ uri: photoUri }} style={styles.preview} />}
+
+      <View style={styles.row}>
+        <View style={styles.half}>
+          <AppButton
+            label="Take a photo"
+            icon="camera-outline"
+            variant="secondary"
+            onPress={takePhoto}
+          />
+        </View>
+        <View style={styles.half}>
+          <AppButton
+            label="Gallery"
+            icon="image-outline"
+            variant="secondary"
+            onPress={pickFromGallery}
+          />
+        </View>
+      </View>
+
+      {cameraMessage !== "" && (
+        <Text style={styles.notice}>{cameraMessage}</Text>
+      )}
+
+      <FormField
+        label="Name"
         value={name}
         onChangeText={setName}
         placeholder="Cactus"
       />
-
-      <Text style={styles.label}>Place</Text>
-      <TextInput
-        style={styles.input}
+      <FormField
+        label="Place"
         value={place}
         onChangeText={setPlace}
         placeholder="Bedroom window"
       />
-
-      <Text style={styles.label}>Water every (days)</Text>
-      <TextInput
-        style={styles.input}
+      <FormField
+        label="Water every (days)"
         value={everyDays}
         onChangeText={setEveryDays}
         keyboardType="number-pad"
       />
 
-      {photoUri && <Image source={{ uri: photoUri }} style={styles.preview} />}
-
-      <View style={styles.row}>
-        <Pressable style={styles.secondaryButton} onPress={takePhoto}>
-          <Text style={styles.secondaryText}>Take a photo</Text>
-        </Pressable>
-        <Pressable style={styles.secondaryButton} onPress={pickFromGallery}>
-          <Text style={styles.secondaryText}>Gallery</Text>
-        </Pressable>
-      </View>
-
-      {cameraMessage !== "" && <Text style={styles.warning}>{cameraMessage}</Text>}
       {error !== "" && <Text style={styles.error}>{error}</Text>}
 
-      <Pressable style={styles.saveButton} onPress={save}>
-        <Text style={styles.saveText}>Save the plant</Text>
-      </Pressable>
+      <View style={styles.saveWrap}>
+        <AppButton label="Save plant" icon="checkmark" onPress={save} />
+      </View>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 16, backgroundColor: "#f4f7f4", flexGrow: 1 },
-  label: { fontSize: 14, fontWeight: "600", marginTop: 12, marginBottom: 4 },
-  input: {
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    padding: 10,
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: "#d5ddd5",
-  },
-  preview: { width: "100%", height: 200, borderRadius: 12, marginTop: 16 },
-  row: { flexDirection: "row", gap: 10, marginTop: 16 },
-  secondaryButton: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 10,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#2e7d32",
-  },
-  secondaryText: { color: "#2e7d32", fontWeight: "600" },
-  warning: { color: "#b26a00", marginTop: 12 },
-  error: { color: "#c0392b", marginTop: 12, fontWeight: "600" },
-  saveButton: {
-    backgroundColor: "#2e7d32",
-    padding: 14,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 20,
-  },
-  saveText: { color: "#ffffff", fontSize: 16, fontWeight: "600" },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { padding: 16, paddingBottom: 40 },
+    preview: {
+      width: "100%",
+      height: 220,
+      borderRadius: 22,
+      marginBottom: 12,
+      backgroundColor: colors.surfaceAlt,
+    },
+    row: { flexDirection: "row", gap: 10 },
+    half: { flex: 1 },
+    notice: {
+      fontFamily: fonts.regular,
+      fontSize: 14,
+      color: colors.text,
+      backgroundColor: colors.waterTint,
+      padding: 12,
+      borderRadius: 12,
+      marginTop: 12,
+    },
+    error: {
+      fontFamily: fonts.semibold,
+      fontSize: 15,
+      color: colors.danger,
+      marginTop: 16,
+    },
+    saveWrap: { marginTop: 24 },
+  });

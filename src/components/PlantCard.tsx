@@ -1,8 +1,11 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Colors } from "../constants/colors";
+import { fonts } from "../constants/typography";
 import { useColors } from "../hooks/useColors";
 import { Plant } from "../types/plant";
 import { needsWater } from "../utils/watering";
+import WaterChip from "./WaterChip";
 
 type PlantCardProps = {
   plant: Plant;
@@ -15,40 +18,52 @@ export default function PlantCard({ plant, onPress }: PlantCardProps) {
 
   return (
     <Pressable style={styles.card} onPress={onPress}>
-      {plant.photoUri ? (
-        <Image source={{ uri: plant.photoUri }} style={styles.photo} />
-      ) : (
-        <View style={[styles.photo, styles.noPhoto]}>
-          <Text>🌱</Text>
-        </View>
-      )}
-      <View style={styles.info}>
-        <Text style={styles.name}>{plant.name}</Text>
-        <Text style={styles.place}>{plant.place}</Text>
-        {needsWater(plant) && <Text style={styles.thirsty}>Needs water</Text>}
+      <View style={styles.photoWrap}>
+        {plant.photoUri ? (
+          <Image source={{ uri: plant.photoUri }} style={styles.photo} />
+        ) : (
+          <View style={[styles.photo, styles.noPhoto]}>
+            <Ionicons name="leaf-outline" size={40} color={colors.textMuted} />
+          </View>
+        )}
+        {needsWater(plant) && (
+          <View style={styles.chipSlot}>
+            <WaterChip label="Needs water" />
+          </View>
+        )}
       </View>
+      <Text style={styles.name} numberOfLines={1}>
+        {plant.name}
+      </Text>
+      <Text style={styles.place} numberOfLines={1}>
+        {plant.place}
+      </Text>
     </Pressable>
   );
 }
 
 const createStyles = (colors: Colors) =>
   StyleSheet.create({
-    card: {
-      flexDirection: "row",
-      backgroundColor: colors.card,
-      borderRadius: 12,
-      padding: 12,
-      marginBottom: 12,
-      alignItems: "center",
+    card: { width: "48%", marginBottom: 18 },
+    photoWrap: {
+      aspectRatio: 1,
+      borderRadius: 22,
+      overflow: "hidden",
+      backgroundColor: colors.surfaceAlt,
     },
-    photo: { width: 64, height: 64, borderRadius: 8 },
-    noPhoto: {
-      backgroundColor: colors.placeholder,
-      justifyContent: "center",
-      alignItems: "center",
+    photo: { width: "100%", height: "100%" },
+    noPhoto: { justifyContent: "center", alignItems: "center" },
+    chipSlot: { position: "absolute", left: 8, bottom: 8 },
+    name: {
+      fontFamily: fonts.semibold,
+      fontSize: 17,
+      color: colors.text,
+      marginTop: 8,
     },
-    info: { marginLeft: 12, flex: 1 },
-    name: { fontSize: 18, fontWeight: "600", color: colors.text },
-    place: { color: colors.mutedText, marginTop: 2 },
-    thirsty: { color: colors.danger, fontWeight: "600", marginTop: 4 },
+    place: {
+      fontFamily: fonts.regular,
+      fontSize: 14,
+      color: colors.textMuted,
+      marginTop: 1,
+    },
   });
