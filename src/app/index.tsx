@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import PlantCard from "../components/PlantCard";
 import { usePlants } from "../context/PlantsContext";
+import { daysUntilWater, needsWater } from "../utils/watering";
 
 export default function HomeScreen() {
   const { plants, loading } = usePlants();
@@ -23,10 +24,19 @@ export default function HomeScreen() {
     );
   }
 
+  const sortedPlants = [...plants].sort((a, b) => {
+    const aThirsty = needsWater(a);
+    const bThirsty = needsWater(b);
+    if (aThirsty !== bThirsty) {
+      return aThirsty ? -1 : 1;
+    }
+    return daysUntilWater(a) - daysUntilWater(b);
+  });
+
   return (
     <View style={styles.container}>
       <FlatList
-        data={plants}
+        data={sortedPlants}
         keyExtractor={(plant) => plant.id}
         renderItem={({ item }) => (
           <PlantCard
@@ -40,8 +50,6 @@ export default function HomeScreen() {
           </Text>
         }
       />
-
-      
 
       <Pressable style={styles.addButton} onPress={() => router.push("/add")}>
         <Text style={styles.addButtonText}>+ Add a plant</Text>
