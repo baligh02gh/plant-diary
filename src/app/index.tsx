@@ -8,18 +8,22 @@ import {
   View,
 } from "react-native";
 import PlantCard from "../components/PlantCard";
+import { Colors } from "../constants/colors";
 import { usePlants } from "../context/PlantsContext";
+import { useColors } from "../hooks/useColors";
 import { daysUntilWater, needsWater } from "../utils/watering";
 
 export default function HomeScreen() {
   const { plants, loading } = usePlants();
   const router = useRouter();
+  const colors = useColors();
+  const styles = createStyles(colors);
 
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" />
-        <Text>Loading your plants...</Text>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={styles.loadingText}>Loading your plants...</Text>
       </View>
     );
   }
@@ -58,16 +62,28 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: "#f4f7f4" },
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  empty: { textAlign: "center", marginTop: 40, color: "#666", fontSize: 16 },
-  addButton: {
-    backgroundColor: "#2e7d32",
-    padding: 14,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 8,
-  },
-  addButtonText: { color: "#ffffff", fontSize: 16, fontWeight: "600" },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { flex: 1, padding: 16, backgroundColor: colors.background },
+    center: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: colors.background,
+    },
+    loadingText: { color: colors.text, marginTop: 8 },
+    empty: {
+      textAlign: "center",
+      marginTop: 40,
+      color: colors.mutedText,
+      fontSize: 16,
+    },
+    addButton: {
+      backgroundColor: colors.primary,
+      padding: 14,
+      borderRadius: 10,
+      alignItems: "center",
+      marginTop: 8,
+    },
+    addButtonText: { color: colors.onPrimary, fontSize: 16, fontWeight: "600" },
+  });

@@ -1,4 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Colors } from "../constants/colors";
+import { useColors } from "../hooks/useColors";
 import { Plant } from "../types/plant";
 import { needsWater } from "../utils/watering";
 
@@ -8,6 +10,9 @@ type PlantCardProps = {
 };
 
 export default function PlantCard({ plant, onPress }: PlantCardProps) {
+  const colors = useColors();
+  const styles = createStyles(colors);
+
   return (
     <Pressable style={styles.card} onPress={onPress}>
       {plant.photoUri ? (
@@ -26,23 +31,24 @@ export default function PlantCard({ plant, onPress }: PlantCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    alignItems: "center",
-  },
-  photo: { width: 64, height: 64, borderRadius: 8 },
-  noPhoto: {
-    backgroundColor: "#e6f2e6",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  info: { marginLeft: 12, flex: 1 },
-  name: { fontSize: 18, fontWeight: "600" },
-  place: { color: "#666", marginTop: 2 },
-  thirsty: { color: "#c0392b", fontWeight: "600", marginTop: 4 },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: "row",
+      backgroundColor: colors.card,
+      borderRadius: 12,
+      padding: 12,
+      marginBottom: 12,
+      alignItems: "center",
+    },
+    photo: { width: 64, height: 64, borderRadius: 8 },
+    noPhoto: {
+      backgroundColor: colors.placeholder,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    info: { marginLeft: 12, flex: 1 },
+    name: { fontSize: 18, fontWeight: "600", color: colors.text },
+    place: { color: colors.mutedText, marginTop: 2 },
+    thirsty: { color: colors.danger, fontWeight: "600", marginTop: 4 },
+  });
